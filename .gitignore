@@ -1,0 +1,22 @@
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Credentials & Secrets
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Spark, Airflow and DB Data
+logs/
+checkpoints/
+mongo_data/
+*.log
+
+checkpoints/
+.agents/
