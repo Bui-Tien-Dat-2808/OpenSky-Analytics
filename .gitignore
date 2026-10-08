@@ -16,7 +16,7 @@ __pycache__/
 logs/
 checkpoints/
 mongo_data/
+lakehouse/
 *.log
 
-checkpoints/
 .agents/

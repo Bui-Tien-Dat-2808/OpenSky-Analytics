@@ -1,18 +1,18 @@
-version: '3.8'
-
 x-airflow-common:
   &airflow-common
   build:
     context: ..
     dockerfile: docker/Dockerfile
-  image: custom-airflow:2.7.1
+  image: custom-airflow:2.8.1
   environment:
     - AIRFLOW__CORE__EXECUTOR=LocalExecutor
     - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
     - AIRFLOW__CORE__LOAD_EXAMPLES=False
     - AIRFLOW__WEBSERVER__SECRET_KEY=na98af12a98fcaq12b32
+    - PYTHONPATH=/opt/workspace
+    - LAKEHOUSE_BASE_DIR=/opt/workspace/lakehouse
   volumes:
-    - ../airflow_dag.py:/opt/airflow/dags/airflow_dag.py
+    - ../dags:/opt/airflow/dags
     - ..:/opt/workspace
   env_file:
     - ../.env
@@ -57,10 +57,12 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: custom-airflow:2.7.1
+    image: custom-airflow:2.8.1
     command: python /opt/workspace/producer.py --loop --poll-interval-seconds 60
     volumes:
       - ..:/opt/workspace
+    environment:
+      - PYTHONPATH=/opt/workspace
     env_file:
       - ../.env
     depends_on:
@@ -85,25 +87,25 @@ services:
       - mongodb
 
   spark-master:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.spark
-    image: custom-spark:3.5.0
+    image: apache/spark:3.5.0-python3
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host 0.0.0.0 --port 7077 --webui-port 8080
     ports:
       - "8081:8080"
       - "7077:7077"
+    environment:
+      - PYTHONPATH=/opt/workspace
+      - LAKEHOUSE_BASE_DIR=/opt/workspace/lakehouse
     volumes:
       - ..:/opt/workspace
 
   spark-worker:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.spark
-    image: custom-spark:3.5.0
+    image: apache/spark:3.5.0-python3
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2G --webui-port 8081
     depends_on:
       - spark-master
+    environment:
+      - PYTHONPATH=/opt/workspace
+      - LAKEHOUSE_BASE_DIR=/opt/workspace/lakehouse
     volumes:
       - ..:/opt/workspace
 
